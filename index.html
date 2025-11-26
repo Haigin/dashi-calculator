@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>出汁計算機｜濃縮出汁の量と水の量を簡単計算</title>
+  <meta name="description" content="濃縮出汁を使った出汁の作り方を簡単計算。レシピ倍数や手元の濃縮倍数、味の濃さに応じて必要な濃縮出汁量と水の量を表示します。">
+  <meta name="keywords" content="出汁, 濃縮出汁, 計算機, 料理, レシピ, 水量">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta property="og:title" content="出汁計算機｜濃縮出汁の量と水の量を簡単計算">
+  <meta property="og:description" content="濃縮出汁を使った出汁の作り方を簡単計算。レシピ倍数や手元の濃縮倍数、味の濃さに応じて必要な濃縮出汁量と水の量を表示します。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yourdomain.com/">
+  <meta property="og:image" content="https://yourdomain.com/thumbnail.png">
+  <style>
+  body {
+    font-family: 'Arial', sans-serif;
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 20px;
+    background-color: #f9f9f9;
+    color: #333;
+  }
+
+  h2 {
+    text-align: center;
+    color: #444;
+  }
+
+  label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 5px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    border-radius: 5px;
+    border: 1px solid #bbb;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    font-size: 17px;
+    background-color: #2d7a57;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  button:hover {
+    background-color: #3ba072;
+  }
+
+  #result {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-weight: bold;
+    white-space: pre-line;
+  }
+</style>
+</head>
+
+
+<body>
+<h2>出汁計算機</h2>
+
+<label for="finalVolume">作りたい出汁の量 (ml):</label>
+<input type="number" name="finalVolume" id="finalVolume" min="0" value="450">
+
+<label for="recipeConcentration">レシピの濃縮倍数:</label>
+<select id="recipeConcentration">
+  <option value="">選択してください</option>
+  <option value="1">ストレート（希釈不要）</option>
+  <option value="2">2倍</option>
+  <option value="3">3倍</option>
+  <option value="5">5倍</option>
+  <option value="7">7倍</option>
+</select>
+
+<label for="handConcentration">手元の濃縮倍数（任意）:</label>
+<select id="handConcentration">
+  <option value="">レシピ通り</option>
+  <option value="1">ストレート</option>
+  <option value="2">2倍</option>
+  <option value="3">3倍</option>
+  <option value="5">5倍</option>
+  <option value="7">7倍</option>
+</select>
+
+<label for="tastePreference">味の濃さ:</label>
+<select id="tastePreference">
+  <option value="standard">標準</option>
+  <option value="superStrong">めっちゃ濃いめ</option>
+  <option value="strong">濃いめ</option>
+  <option value="light">薄め</option>
+  <option value="superLight">めっちゃ薄め</option>
+</select>
+
+<button onclick="calculateDashi()">計算</button>
+
+<div id="result"></div>
+
+<script>
+function calculateDashi() {
+    const finalVolume = parseFloat(document.getElementById("finalVolume").value);
+    const recipeConcentration = parseFloat(document.getElementById("recipeConcentration").value);
+    let handConcentration = parseFloat(document.getElementById("handConcentration").value);
+    const taste = document.getElementById("tastePreference").value;
+
+    if (isNaN(finalVolume) || finalVolume <= 0) {
+        document.getElementById("result").innerText = "作りたい出汁の量は正の数で入力してください。";
+        return;
+    }
+    if (isNaN(recipeConcentration) || recipeConcentration <= 0) {
+        document.getElementById("result").innerText = "レシピの濃縮倍数は選択してください。";
+        return;
+    }
+
+    if (isNaN(handConcentration) || handConcentration <= 0) {
+        handConcentration = recipeConcentration;
+    }
+
+    let dashi = finalVolume / handConcentration;
+
+    // 味の調整
+    switch(taste) {
+        case "superStrong": dashi *= 1.3; break;
+        case "strong": dashi *= 1.15; break;
+        case "light": dashi *= 0.85; break;
+        case "superLight": dashi *= 0.7; break;
+        default: break;
+    }
+
+    const water = finalVolume - dashi;
+
+    const dashiRound = Math.round(dashi);
+    const waterRound = Math.round(water);
+    const dashiTsp = Math.round(dashi / 5);
+    const dashiTbsp = Math.round(dashi / 15);
+    const waterTsp = Math.round(water / 5);
+    const waterTbsp = Math.round(water / 15);
+
+    document.getElementById("result").innerText =
+        `必要な濃縮だし: ${dashiRound} ml (小さじ ${dashiTsp} / 大さじ ${dashiTbsp})\n` +
+        `必要な水: ${waterRound} ml (小さじ ${waterTsp} / 大さじ ${waterTbsp})`;
+}
+</script>
+</body>
+</html>
