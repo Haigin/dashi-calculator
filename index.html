@@ -88,16 +88,6 @@
   <option value="7">7倍</option>
 </select>
 
-<label for="handConcentration">手元の濃縮倍数（任意）:</label>
-<select id="handConcentration">
-  <option value="">レシピ通り</option>
-  <option value="1">ストレート</option>
-  <option value="2">2倍</option>
-  <option value="3">3倍</option>
-  <option value="5">5倍</option>
-  <option value="7">7倍</option>
-</select>
-
 <label for="tastePreference">味の濃さ:</label>
 <select id="tastePreference">
   <option value="standard">標準</option>
@@ -115,7 +105,6 @@
 function calculateDashi() {
     const finalVolume = parseFloat(document.getElementById("finalVolume").value);
     const recipeConcentration = parseFloat(document.getElementById("recipeConcentration").value);
-    let handConcentration = parseFloat(document.getElementById("handConcentration").value);
     const taste = document.getElementById("tastePreference").value;
 
     if (isNaN(finalVolume) || finalVolume <= 0) {
@@ -127,11 +116,7 @@ function calculateDashi() {
         return;
     }
 
-    if (isNaN(handConcentration) || handConcentration <= 0) {
-        handConcentration = recipeConcentration;
-    }
-
-    let dashi = finalVolume / handConcentration;
+    let dashi = finalVolume / recipeConcentration;
 
     // 味の調整
     switch(taste) {
@@ -139,7 +124,6 @@ function calculateDashi() {
         case "strong": dashi *= 1.15; break;
         case "light": dashi *= 0.85; break;
         case "superLight": dashi *= 0.7; break;
-        default: break;
     }
 
     const water = finalVolume - dashi;
